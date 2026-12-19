@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="id" data-src="https://silicagelsurabaya.github.io/seo-geo-audit/data.json" data-gh="https://github.com/silicagelsurabaya/seo-geo-audit/issues/new">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Audit SEO &amp; GEO — Papan Skor Visibilitas Pencarian</title>
+<!-- Memakai Bootstrap 4 yang sudah ada di tema dcs (tanpa tambahan file). -->
+<link rel="stylesheet" href="assets/plugins/bootstrap/bootstrap.min.css">
+<style>
+  :root{
+    --paper:#F1F4F2; --panel:#FBFCFB; --ink:#0E211E; --soft:#3D504C; --muted:#556762; --line:#C3CEC9;
+    --good:#1B4ED8; --good-ink:#13379B; --good-wash:#E3EAFC;
+    --mid:#86580A; --mid-wash:#F7EDD7;
+    --low:#B2345D; --low-wash:#F8E3EA;
+    --serif:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55}
+  a{color:var(--good)}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid rgba(27,78,216,.4);outline-offset:2px}
+  .topbar{background:var(--ink);color:#fff;font-size:13px}
+  .topbar a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
+  .topbar a:hover{border-bottom-color:#fff}
+  .topbar .brand{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;opacity:.85}
+  .topbar .lang{display:inline-flex;gap:2px;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:1px;margin-left:4px;vertical-align:1px}
+  .topbar .lang button{border:0;background:transparent;color:#fff;font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.04em;line-height:1.5;padding:1px 9px;border-radius:999px;cursor:pointer}
+  .topbar .lang button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+  .topbar .lang button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .wrap{max-width:1120px}
+  .kicker{border-top:1px solid var(--line);padding-top:12px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  h1.title{font:600 clamp(26px,4vw,40px)/1.08 var(--serif);letter-spacing:-.015em;margin:20px 0 8px}
+  .lede{color:var(--soft);max-width:70ch;margin:0 0 6px}
+  .meta-line{color:var(--muted);font-size:12.5px}
+  .pill{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:3px 10px;line-height:1.5}
+  .pill-sample{background:var(--mid-wash);color:var(--mid);border:1px solid rgba(134,88,10,.3)}
+  .pill-live{background:var(--good-wash);color:var(--good-ink);border:1px solid rgba(27,78,216,.3)}
+  .pill-soft{background:#E6ECE9;color:var(--soft);border:1px solid var(--line)}
+
+  h2.sec{font:600 clamp(20px,2.6vw,27px)/1.15 var(--serif);letter-spacing:-.01em;margin:40px 0 4px;padding-top:6px}
+  .sec-note{color:var(--muted);font-size:13px;margin:0 0 14px;max-width:72ch}
+
+  .card{border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 14px 30px -26px rgba(14,33,30,.55)}
+  .card-body{padding:16px 18px}
+
+  /* papan peringkat */
+  .rank-card{position:relative;overflow:hidden;border-left:4px solid transparent}
+  .rank-card.is-primary{border-left-color:var(--good)}
+  .rank-card[data-status="kering"]{--c:var(--good);--ci:var(--good-ink);--cw:var(--good-wash)}
+  .rank-card[data-status="waspada"]{--c:var(--mid);--ci:var(--mid);--cw:var(--mid-wash)}
+  .rank-card[data-status="lembap"]{--c:var(--low);--ci:var(--low);--cw:var(--low-wash)}
+  .rank-top{display:flex;align-items:flex-start;gap:14px}
+  .rank-no{font:600 1.05rem/1.3 var(--mono);color:var(--muted);flex:0 0 auto;min-width:26px}
+  .rank-who{flex:1 1 auto;min-width:0}
+  .rank-who .nm{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rank-who .me{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--good);color:#fff;border-radius:999px;padding:2px 8px}
+  .rank-who .url{display:block;color:var(--muted);font-size:12px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .big{font:600 clamp(34px,5vw,46px)/1 var(--serif);letter-spacing:-.02em;color:var(--c);flex:0 0 auto;text-align:right}
+  .big small{font:500 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--muted);display:block;letter-spacing:.06em;text-transform:uppercase;margin-top:5px}
+  .st{display:inline-block;margin-top:10px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--cw);color:var(--ci);border-radius:999px;padding:3px 10px}
+  .catbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
+  .cb{min-width:0}
+  .cb .lb{font-size:10.5px;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cb .vv{font:600 15px/1.3 var(--serif);font-variant-numeric:tabular-nums}
+  .cb .tr{height:5px;background:#E1E8E5;border-radius:99px;overflow:hidden;margin-top:3px}
+  .cb .fl{height:100%;border-radius:99px;background:var(--c);min-width:3px}
+  .cb.good .vv{color:var(--good)} .cb.good .fl{background:var(--good)}
+  .cb.mid .vv{color:var(--mid)} .cb.mid .fl{background:var(--mid)}
+  .cb.low .vv{color:var(--low)} .cb.low .fl{background:var(--low)}
+  .cb.none .vv{color:var(--muted)}
+  .rank-foot{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--soft)}
+  .rank-foot b{color:var(--ink);font-weight:700}
+
+  /* tabel */
+  .tablewrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.data{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  table.data th,table.data td{padding:8px 10px;border-bottom:1px solid #E1E8E5;white-space:nowrap;text-align:right}
+  table.data th:first-child,table.data td:first-child{text-align:left;white-space:normal;min-width:170px}
+  table.data thead th{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom-color:var(--line);vertical-align:bottom}
+  table.data thead th small{display:block;font-weight:500;letter-spacing:0;text-transform:none;font-size:11px}
+  table.data tbody th{font-weight:600;text-align:left}
+  table.data tbody th small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
+  table.data tr.primary th{box-shadow:inset 3px 0 0 var(--good);padding-left:14px}
+  td.good{color:var(--good);font-weight:700} td.mid{color:var(--mid);font-weight:700} td.low{color:var(--low);font-weight:700} td.none{color:var(--muted)}
+  td.best{box-shadow:inset 0 -2px 0 var(--good)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+
+  /* ttfb */
+  .ttfb-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:6px 14px;align-items:center;padding:9px 0;border-bottom:1px solid #E1E8E5}
+  .ttfb-row:last-child{border-bottom:0}
+  .ttfb-nm{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ttfb-nm small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+  .ttfb-track{position:relative;height:10px;background:#E1E8E5;border-radius:99px}
+  .ttfb-track .z{position:absolute;top:0;bottom:0;width:1px;background:rgba(14,33,30,.25)}
+  .ttfb-track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+  .ttfb-track .fill.good{background:var(--good)} .ttfb-track .fill.mid{background:var(--mid)} .ttfb-track .fill.low{background:var(--low)}
+  .ttfb-val{font:600 15px/1.2 var(--serif);white-space:nowrap;text-align:right;min-width:92px;font-variant-numeric:tabular-nums}
+  .ttfb-val small{display:block;font:500 10.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--muted);letter-spacing:.03em}
+  .ttfb-val.good small{color:var(--good)} .ttfb-val.mid small{color:var(--mid)} .ttfb-val.low small{color:var(--low)}
+  .zone-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin-top:10px}
+  .zone-legend i{display:inline-block;width:20px;height:6px;border-radius:99px;vertical-align:1px;margin-right:5px}
+
+  /* peluang */
+  .opps{list-style:none;margin:0;padding:0;counter-reset:opp}
+  .opps li{counter-increment:opp;display:grid;grid-template-columns:30px 1fr auto;gap:2px 8px;padding:11px 0;border-bottom:1px solid #E1E8E5}
+  .opps li:last-child{border-bottom:0}
+  .opps li::before{content:counter(opp);font:600 1rem/1.5 var(--mono);color:var(--muted)}
+  .opps .t{font-weight:600}
+  .opps .cat{grid-column:2;font-size:12px;color:var(--muted)}
+  .opps .dt{grid-column:2 / span 2;font-size:12.5px;color:var(--soft);overflow-wrap:anywhere}
+  .opps .al{grid-column:2 / span 2;font-size:12px;color:var(--good-ink)}
+  .opps .pts{font:600 15px/1.4 var(--serif);color:var(--mid);white-space:nowrap;text-align:right}
+  .opps .pts small{display:block;font:500 10.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--muted);letter-spacing:.03em}
+
+  /* detail */
+  details.site-detail{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:10px;overflow:hidden}
+  details.site-detail>summary{cursor:pointer;padding:12px 16px;font-weight:600;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;list-style:none}
+  details.site-detail>summary::-webkit-details-marker{display:none}
+  details.site-detail>summary::before{content:"+";font:600 1rem/1 var(--mono);color:var(--muted);width:14px;flex:0 0 14px}
+  details.site-detail[open]>summary::before{content:"–"}
+  details.site-detail>summary .sub{color:var(--muted);font-weight:400;font-size:12.5px}
+  .detail-body{padding:0 16px 8px;border-top:1px solid #E1E8E5}
+  details.cat{border-top:1px solid #E1E8E5}
+  details.cat>summary{cursor:pointer;list-style:none;padding:10px 0;font-weight:600;font-size:13.5px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+  details.cat>summary::-webkit-details-marker{display:none}
+  details.cat>summary .sc{margin-left:auto;font:600 15px/1.2 var(--serif);font-variant-numeric:tabular-nums}
+  details.cat>summary .sc.good{color:var(--good)} details.cat>summary .sc.mid{color:var(--mid)} details.cat>summary .sc.low{color:var(--low)}
+  details.cat table.data td,details.cat table.data th{white-space:normal;text-align:left;vertical-align:top}
+  details.cat table.data td.num{text-align:right;white-space:nowrap}
+  .ok{color:var(--good);font-weight:700} .bad{color:var(--low);font-weight:700} .part{color:var(--mid);font-weight:700}
+  .empty{padding:18px;text-align:center;color:var(--soft)}
+  .empty h3{font:600 1.25rem/1.2 var(--serif);color:var(--ink);margin:0 0 6px}
+  /* form permintaan audit */
+  .ask{margin-top:22px}
+  .ask-title{font:600 clamp(19px,2.4vw,24px)/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 4px}
+  .ask-note{color:var(--soft);font-size:13.5px;margin:0 0 12px;max-width:72ch}
+  .ask-label{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+  .ask-row{display:flex;gap:8px;flex-wrap:wrap}
+  .ask-input{flex:1 1 260px;min-width:0;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+  .ask-input:focus-visible{outline:3px solid rgba(27,78,216,.4);outline-offset:1px;border-color:var(--good)}
+  .ask-input[aria-invalid="true"]{border-color:var(--low)}
+  .ask-btn{flex:0 0 auto;min-height:46px;padding:9px 18px;border:0;border-radius:10px;background:var(--good);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .ask-btn:hover{background:var(--good-ink)}
+  .ask-btn:focus-visible{outline:3px solid rgba(27,78,216,.4);outline-offset:2px}
+  .ask-msg{margin:8px 0 0;font-size:13px;color:var(--muted);min-height:1.4em}
+  .ask-msg.err{color:var(--low)}
+  .ask-msg.ok{color:var(--good-ink)}
+  @media (max-width:575.98px){.ask-row{flex-direction:column}.ask-btn{width:100%}}
+  footer.ft{margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  footer.ft a{color:var(--soft)}
+
+  @media (max-width:575.98px){
+    .catbars{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .ttfb-row{grid-template-columns:1fr auto;gap:4px 10px}
+    .ttfb-track{grid-column:1 / -1;order:3}
+    .rank-top{gap:10px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="topbar py-2">
+  <div class="container wrap d-flex flex-wrap align-items-center justify-content-between" style="gap:6px 14px">
+    <a class="brand" href="./">Desiccanto · Audit SEO &amp; GEO</a>
+    <span class="d-flex flex-wrap align-items-center" style="gap:6px 12px">
+      <a href="./" data-en="dcs home">Beranda dcs</a>
+      <a id="full-report-link" href="https://silicagelsurabaya.github.io/seo-geo-audit/" rel="noopener" data-en="Full report ↗">Laporan lengkap ↗</a>
+      <span class="lang" role="group" aria-label="Bahasa / Language">
+        <button type="button" data-lang="id" aria-pressed="false" lang="id">ID</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      </span>
+    </span>
+  </div>
+</div>
+
+<main class="container wrap py-2 pb-4">
+  <div class="kicker mt-4" data-en="Search visibility scoreboard">Papan skor visibilitas pencarian</div>
+  <h1 class="title" data-en="SEO, GEO, AEO, AIO, Lighthouse &amp; TTFB audit">Audit SEO, GEO, AEO, AIO, Lighthouse &amp; TTFB</h1>
+  <p class="lede" data-en-html="Compares <b>silicagel.id</b> with four competitors across seven dimensions that decide how easily a site is found by search engines and AI answer engines. The figures below come from the automated daily audit report.">Membandingkan <b>silicagel.id</b> dengan empat pesaingnya pada tujuh ukuran yang menentukan seberapa mudah situs ditemukan mesin pencari dan mesin jawaban AI. Angka di bawah diambil dari laporan audit otomatis harian.</p>
+  <p class="meta-line" id="meta-line">Memuat data…</p>
+
+  <section class="ask card mt-3" aria-labelledby="ask-title">
+    <div class="card-body">
+      <h3 id="ask-title" class="ask-title" data-en="Audit your own website">Audit website Anda sendiri</h3>
+      <p class="ask-note" data-en-html="Enter your homepage address. The report is generated automatically by the same tool, and the link is posted back on the issue. <b>Free, once per GitHub account</b> — you need to sign in to GitHub to send a request.">Masukkan alamat halaman utama. Laporannya dibuat otomatis oleh tool yang sama, lalu tautannya dibalas di issue. <b>Gratis, 1× per akun GitHub</b> — Anda perlu login GitHub untuk mengirim permintaan.</p>
+      <form id="ask-form" class="ask-form" novalidate>
+        <label class="ask-label" for="ask-url" data-en="Website URL">URL website</label>
+        <div class="ask-row">
+          <input id="ask-url" name="url" type="text" class="ask-input" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="https://contoh.com/" data-en-ph="https://example.com/" aria-describedby="ask-msg">
+          <button type="submit" class="ask-btn" id="ask-btn" data-en="Request audit">Minta audit</button>
+        </div>
+        <p class="ask-msg" id="ask-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <div id="content" aria-live="polite"></div>
+
+  <footer class="ft" data-en-html='Data source: <a href="https://github.com/silicagelsurabaya/seo-geo-audit" rel="noopener">github.com/silicagelsurabaya/seo-geo-audit</a> (public repo, daily workflow at 09:00 WIB / 02:00 UTC). GEO/AEO/AIO scores are rule-based heuristics, not official Google/OpenAI tools. This page is <code>noindex</code>.'>
+    Sumber data: <a href="https://github.com/silicagelsurabaya/seo-geo-audit" rel="noopener">github.com/silicagelsurabaya/seo-geo-audit</a> (repo publik, workflow harian 09:00 WIB).
+    Skor GEO/AEO/AIO adalah heuristik berbasis aturan umum, bukan alat resmi Google/OpenAI. Halaman ini <code>noindex</code>.
+  </footer>
+</main>
+
+<script>
+(function(){
+  // ---- bahasa: localStorage 'sga-lang' (dipakai bersama laporan Pages) → bahasa browser → Indonesia
+  var LS_KEY = 'sga-lang';
+  var LANG = (function(){
+    try {
+      var saved = localStorage.getItem(LS_KEY);
+      if (saved === 'id' || saved === 'en') return saved;
+    } catch (e) {}
+    return /^id\b/i.test(navigator.language || 'id') ? 'id' : 'en';
+  })();
+  function isEn(){ return LANG === 'en'; }
+  function T(id, en){ return isEn() ? en : id; }
+
+  function applyStatic(){
+    document.documentElement.lang = LANG;
+    document.title = T('Audit SEO & GEO — Papan Skor Visibilitas Pencarian', 'SEO & GEO audit — Search visibility scoreboard');
+    var i, el;
+    if (isEn()) {
+      var htmls = document.querySelectorAll('[data-en-html]');
+      for (i = 0; i < htmls.length; i++) htmls[i].innerHTML = htmls[i].getAttribute('data-en-html');
+      var texts = document.querySelectorAll('[data-en]');
+      for (i = 0; i < texts.length; i++) texts[i].textContent = texts[i].getAttribute('data-en');
+      var phs = document.querySelectorAll('[data-en-ph]');
+      for (i = 0; i < phs.length; i++) phs[i].setAttribute('placeholder', phs[i].getAttribute('data-en-ph'));
+    }
+    var btns = document.querySelectorAll('.lang button');
+    for (i = 0; i < btns.length; i++) {
+      (function(b){
+        var mine = b.getAttribute('data-lang') === LANG;
+        b.setAttribute('aria-pressed', mine ? 'true' : 'false');
+        b.addEventListener('click', function(){
+          if (b.getAttribute('data-lang') === LANG) return;
+          try { localStorage.setItem(LS_KEY, b.getAttribute('data-lang')); } catch (e) {}
+          window.location.reload();
+        });
+      })(btns[i]);
+    }
+  }
+
+  function catLabel(c){ return isEn() && c && c.label_en ? c.label_en : (c ? c.label : ''); }
+
+  var DATA_URL = document.documentElement.getAttribute('data-src') || '';
+  var content = document.getElementById('content');
+  var metaLine = document.getElementById('meta-line');
+
+  function esc(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function statusClass(s){
+    if (s == null) return 'none';
+    return s >= 80 ? 'good' : (s >= 60 ? 'mid' : 'low');
+  }
+  function statusWord(s){
+    if (s == null) return '';
+    if (isEn()) return s >= 80 ? 'Good' : (s >= 60 ? 'Fair' : 'Needs work');
+    return s >= 80 ? 'kering' : (s >= 60 ? 'waspada' : 'lembap');
+  }
+  function fmtMs(ms){
+    if (ms == null) return '—';
+    if (ms >= 1000) return isEn() ? (ms / 1000).toFixed(2) + ' s' : (ms / 1000).toFixed(2).replace('.', ',') + ' dtk';
+    return Math.round(ms) + ' ms';
+  }
+  function hostOf(u){ try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u || ''; } }
+  function ourSite(){ return T('situs kita', 'our site'); }
+
+  function notReady(){
+    metaLine.textContent = T('Belum ada data laporan.', 'No report data yet.');
+    content.innerHTML = '<div class="card mt-3"><div class="empty"><h3>' + T('Laporan audit belum tersedia', 'Audit report not available yet') + '</h3>' +
+      '<p class="mb-2">' + T('Workflow <b>SEO GEO Audit (5 situs)</b> belum pernah selesai, atau datanya belum bisa diambil dari browser ini.',
+        'The <b>SEO GEO Audit (5 situs)</b> workflow has not completed yet, or the data could not be loaded from this browser.') + '</p>' +
+      '<p class="mb-0"><a href="https://silicagelsurabaya.github.io/seo-geo-audit/" rel="noopener">' +
+      T('Buka laporan lengkap di GitHub Pages', 'Open the full report on GitHub Pages') + '</a> ' + T('untuk melihat status terbaru.', 'to see the latest status.') + '</p></div></div>';
+  }
+
+  // ---- bagian-bagian laporan -------------------------------------------------
+  function catById(data){ var m = {}; (data.categories || []).forEach(function(c){ m[c.id] = c; }); return m; }
+  function ranked(data){
+    return (data.sites || []).filter(function(s){ return s.reachable && s.overall != null; })
+      .sort(function(a, b){ return (a.rank || 99) - (b.rank || 99); });
+  }
+  function unreachable(data){ return (data.sites || []).filter(function(s){ return !s.reachable || s.overall == null; }); }
+
+  function renderHeader(data){
+    var m = data.meta || {};
+    var sample = m.mode === 'sample';
+    var gap = m.gap == null ? '' : (isEn() ? String(m.gap) : String(m.gap).replace('.', ','));
+    var ttfbPill = isEn()
+      ? ('TTFB: median of ' + esc(m.samples || 0) + ' spaced requests' + (gap ? ', ' + esc(gap) + ' s apart' : ''))
+      : ('TTFB: median ' + esc(m.samples || 0) + ' permintaan berjeda ' + esc(gap) + ' dtk');
+    metaLine.innerHTML = '<span class="pill ' + (sample ? 'pill-sample' : 'pill-live') + '">' + (sample ? T('Data sampel (uji lokal)', 'Sample data (local test)') : T('Data live', 'Live data')) + '</span>' +
+      ' <span class="pill pill-soft">' + esc(m.generated_label || '') + '</span>' +
+      ' <span class="pill pill-soft">' + (m.lighthouse ? 'Lighthouse mobile' : T('tanpa Lighthouse', 'no Lighthouse')) + '</span>' +
+      ' <span class="pill pill-soft">' + ttfbPill + '</span>';
+  }
+
+  function renderRanking(data){
+    var cats = data.categories || [];
+    var sites = ranked(data);
+    var note = isEn()
+      ? 'Total score = weighted average of the seven categories. Status: <b style="color:var(--good)">Good</b> ≥ 80, <b style="color:var(--mid)">Fair</b> ≥ 60, <b style="color:var(--low)">Needs work</b> &lt; 60. Each category is scored 0–100.'
+      : 'Skor total = rata-rata tertimbang tujuh kategori. Status: <b style="color:var(--good)">kering</b> ≥ 80, <b style="color:var(--mid)">waspada</b> ≥ 60, <b style="color:var(--low)">lembap</b> &lt; 60. Tiap kategori berskala 0–100.';
+    var html = '<h2 class="sec">' + T('Peringkat keseluruhan', 'Overall ranking') + '</h2>' +
+      '<p class="sec-note">' + note + '</p>' +
+      '<div class="row">';
+    sites.forEach(function(s){
+      var bars = cats.map(function(c){
+        var n = s.scores ? s.scores[c.id] : null;
+        var cls = statusClass(n);
+        var w = n == null ? 0 : Math.max(3, Math.min(100, n));
+        return '<div class="cb ' + cls + '" title="' + esc(catLabel(c)) + ' · ' + T('bobot', 'weight') + ' ' + Math.round(c.weight * 100) + '%"><div class="lb">' + esc(c.short || catLabel(c)) + '</div>' +
+          '<div class="vv">' + (n == null ? '—' : n) + '</div><div class="tr"><div class="fl" style="width:' + w + '%"></div></div></div>';
+      }).join('');
+      var ttfb = s.ttfb && s.ttfb.median_ms != null ? fmtMs(s.ttfb.median_ms) : '—';
+      var lh = s.lighthouse && s.lighthouse.scores ? 'Perf ' + esc(s.lighthouse.scores.performance) + ' · SEO ' + esc(s.lighthouse.scores.seo) : '—';
+      html += '<div class="col-12 col-lg-6 mb-3">' +
+        '<div class="card rank-card h-100' + (s.role === 'primary' ? ' is-primary' : '') + '" data-status="' + esc(s.status || '') + '">' +
+        '<div class="card-body">' +
+          '<div class="rank-top">' +
+            '<div class="rank-no">' + esc(s.rank || '–') + '</div>' +
+            '<div class="rank-who"><div class="nm">' + esc(s.name) + (s.role === 'primary' ? ' <span class="me">' + ourSite() + '</span>' : '') + '</div>' +
+              '<a class="url" href="' + esc(s.url) + '" rel="noopener nofollow" target="_blank">' + esc(hostOf(s.url)) + '</a></div>' +
+            '<div class="big">' + esc(s.overall) + '<small>' + T('dari 100', 'out of 100') + '</small></div>' +
+          '</div>' +
+          '<span class="st">' + esc(statusWord(s.overall)) + '</span>' +
+          '<div class="catbars">' + bars + '</div>' +
+          '<div class="rank-foot"><span>' + T('TTFB median', 'TTFB median') + ' <b>' + esc(ttfb) + '</b></span><span>Lighthouse <b>' + lh + '</b></span>' +
+            '<span>' + T('Kata di beranda', 'Homepage words') + ' <b>' + esc((s.page && s.page.words) || '—') + '</b></span></div>' +
+        '</div></div></div>';
+    });
+    html += '</div>';
+    unreachable(data).forEach(function(s){
+      html += '<div class="card mb-2"><div class="card-body py-3"><b>' + esc(s.name) + '</b> <span class="pill pill-soft">' + T('tidak dapat diakses', 'unreachable') + '</span>' +
+        '<div class="meta-line">' + esc(s.error || T('tidak bisa dimuat saat audit', 'could not be loaded during the audit')) + '</div></div></div>';
+    });
+    return html;
+  }
+
+  function renderMatrix(data){
+    var cats = data.categories || [];
+    var sites = ranked(data);
+    var html = '<h2 class="sec">' + T('Matriks kategori', 'Category matrix') + '</h2><p class="sec-note">' +
+      T('Angka per kategori untuk tiap situs. Kotak bergaris bawah biru = terbaik di kolomnya.', 'Score per category for each site. Blue-underlined box = best in its column.') + '</p>' +
+      '<div class="card"><div class="tablewrap"><table class="data">' +
+      '<thead><tr><th scope="col">' + T('Situs', 'Site') + '</th>' + cats.map(function(c){
+        return '<th scope="col">' + esc(c.short || catLabel(c)) + '<small>' + T('bobot', 'weight') + ' ' + Math.round(c.weight * 100) + '%</small></th>';
+      }).join('') + '<th scope="col">Total<small>' + T('tertimbang', 'weighted') + '</small></th></tr></thead><tbody>';
+    var best = {};
+    cats.forEach(function(c){
+      var vals = sites.map(function(s){ return s.scores ? s.scores[c.id] : null; }).filter(function(v){ return v != null; });
+      best[c.id] = vals.length ? Math.max.apply(null, vals) : null;
+    });
+    sites.forEach(function(s){
+      html += '<tr class="' + (s.role === 'primary' ? 'primary' : '') + '"><th scope="row">' + esc(s.name) +
+        '<small>' + (s.role === 'primary' ? ourSite() : hostOf(s.url)) + '</small></th>';
+      cats.forEach(function(c){
+        var v = s.scores ? s.scores[c.id] : null;
+        var cls = statusClass(v) + (v != null && v === best[c.id] && sites.length > 1 ? ' best' : '');
+        html += '<td class="' + cls + '">' + (v == null ? '—' : '<span class="dot"></span>' + v) + '</td>';
+      });
+      html += '<td class="' + statusClass(s.overall) + '"><b>' + esc(s.overall) + '</b></td></tr>';
+    });
+    html += '</tbody></table></div></div>';
+    return html;
+  }
+
+  function renderTtfb(data){
+    var sites = ranked(data).slice().sort(function(a, b){
+      var x = a.ttfb && a.ttfb.median_ms != null ? a.ttfb.median_ms : Infinity;
+      var y = b.ttfb && b.ttfb.median_ms != null ? b.ttfb.median_ms : Infinity;
+      return x - y;
+    });
+    var html = '<h2 class="sec">' + T('Waktu sampai byte pertama (TTFB)', 'Time to first byte (TTFB)') + '</h2>' +
+      '<p class="sec-note">' + T('Median beberapa permintaan berjeda dari lokasi runner audit. Batang makin pendek makin cepat; garis tipis = batas zona 800 ms dan 1.800 ms.', 'Median of several spaced requests from the audit runner\u2019s location. Shorter bar = faster; thin lines mark the 800 ms and 1,800 ms zone boundaries.') + '</p>' +
+      '<div class="card"><div class="card-body py-2">';
+    sites.forEach(function(s){
+      var ms = s.ttfb && s.ttfb.median_ms != null ? s.ttfb.median_ms : null;
+      var zone = ms == null ? 'none' : (ms <= 800 ? 'good' : (ms <= 1800 ? 'mid' : 'low'));
+      var w = ms == null ? 0 : Math.max(2, Math.min(100, ms / 3000 * 100));
+      var word = zone === 'good' ? T('baik (≤ 800 ms)', 'good (≤ 800 ms)')
+        : zone === 'mid' ? T('cukup (≤ 1.800 ms)', 'fair (≤ 1,800 ms)')
+        : zone === 'low' ? T('lambat (> 1.800 ms)', 'slow (> 1,800 ms)')
+        : T('tidak ada data', 'no data');
+      html += '<div class="ttfb-row">' +
+        '<div class="ttfb-nm">' + esc(s.name) + '<small>' + (s.role === 'primary' ? ourSite() : hostOf(s.url)) + '</small></div>' +
+        '<div class="ttfb-track"><div class="z" style="left:26.67%"></div><div class="z" style="left:60%"></div>' +
+          (ms == null ? '' : '<div class="fill ' + zone + '" style="width:' + w + '%"></div>') + '</div>' +
+        '<div class="ttfb-val ' + zone + '">' + esc(fmtMs(ms)) + '<small>' + esc(word) + '</small></div>' +
+      '</div>';
+    });
+    html += '</div></div><div class="zone-legend"><span><i style="background:var(--good)"></i>' + T('baik ≤ 800 ms', 'good ≤ 800 ms') + '</span>' +
+      '<span><i style="background:var(--mid)"></i>' + T('cukup 800–1.800 ms', 'fair 800–1,800 ms') + '</span><span><i style="background:var(--low)"></i>' + T('perlu perbaikan &gt; 1.800 ms', 'needs work &gt; 1,800 ms') + '</span></div>';
+    return html;
+  }
+
+  function renderLighthouse(data){
+    var sites = ranked(data).filter(function(s){ return s.lighthouse && s.lighthouse.scores; });
+    if (!sites.length) return '';
+    var html = '<h2 class="sec">Lighthouse (mobile)</h2><p class="sec-note">' +
+      T('Skor lab satu kali jalan per situs; metrik Core Web Vitals dalam tampilan Lighthouse. Skor 90+ hijau, 50–89 kuning, di bawah 50 merah pada alat aslinya — di sini warna mengikuti ambang kering/waspada/lembap.', 'Lab score from a single run per site; Core Web Vitals metrics as shown in Lighthouse. The original tool shows 90+ green, 50–89 yellow, below 50 red — here colours follow the Good/Fair/Needs work thresholds.') + '</p>' +
+      '<div class="card"><div class="tablewrap"><table class="data"><thead><tr><th scope="col">' + T('Situs', 'Site') + '</th><th scope="col">Perf</th><th scope="col">SEO</th><th scope="col">A11y</th><th scope="col">Best pr.</th><th scope="col">LCP</th><th scope="col">CLS</th><th scope="col">TBT</th></tr></thead><tbody>';
+    sites.forEach(function(s){
+      var sc = s.lighthouse.scores || {};
+      var m = s.lighthouse.metrics || {};
+      function cell(v){ return '<td class="' + statusClass(v) + '">' + (v == null ? '—' : v) + '</td>'; }
+      var lcp = m['largest-contentful-paint'], cls = m['cumulative-layout-shift'], tbt = m['total-blocking-time'];
+      function metric(v){ return '<td>' + (v && v.display ? esc(String(v.display).replace(/\u00a0/g, ' ')) : '—') + '</td>'; }
+      html += '<tr class="' + (s.role === 'primary' ? 'primary' : '') + '"><th scope="row">' + esc(s.name) + '<small>' + (s.role === 'primary' ? ourSite() : hostOf(s.url)) + '</small></th>' +
+        cell(sc.performance) + cell(sc.seo) + cell(sc.accessibility) + cell(sc['best-practices']) + metric(lcp) + metric(cls) + metric(tbt) + '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+    return html;
+  }
+
+  function renderOpps(data){
+    var cats = catById(data);
+    var sites = ranked(data);
+    var me = sites.filter(function(s){ return s.role === 'primary'; })[0];
+    if (!me || !me.checks) return '';
+    var rows = [];
+    (data.categories || []).forEach(function(c){
+      var list = (me.checks[c.id] || []);
+      var cscore = me.scores ? me.scores[c.id] : null;
+      list.forEach(function(x){
+        if (x.ratio == null || x.ratio >= 0.999) return;
+        var pass = [];
+        sites.forEach(function(o){
+          if (o === me || !o.reachable || !o.checks) return;
+          var oc = (o.checks[c.id] || []).filter(function(y){ return y.id === x.id; })[0];
+          if (oc && oc.ratio != null && oc.ratio >= 0.999) pass.push(o.name);
+        });
+        // Sama dengan laporan utama: poin = bobot butir yang hilang di dalam kategorinya.
+        rows.push({ cat: c, cscore: cscore, x: x, lost: Math.round(x.weight * (1 - x.ratio)), pass: pass });
+      });
+    });
+    rows.sort(function(a, b){ return (b.lost - a.lost) || String(a.x.label).localeCompare(String(b.x.label)); });
+    var top = rows.slice(0, 10);
+    var html = '<h2 class="sec">' + T('Yang perlu dibenahi di situs kita', 'What to fix on our site') + '</h2>' +
+      '<p class="sec-note">' + T('Butir yang belum lulus di <b>' + esc(me.name) + '</b>, diurutkan dari poin terbesar. "Poin" adalah bobot butir yang masih hilang di dalam kategorinya (skala 0–100). Bila pesaing sudah lulus butir yang sama, namanya disebut.',
+        'Checks that do not pass yet on <b>' + esc(me.name) + '</b>, sorted by biggest points. "Points" are the check weight still missing within its category (0–100 scale). If a competitor already passes the same check, its name is listed.') + '</p>';
+    if (!top.length) return html + '<div class="card"><div class="empty">' + T('Semua butir yang diperiksa sudah lulus. 🎉', 'Every checked item passes. 🎉') + '</div></div>';
+    html += '<div class="card"><div class="card-body py-2"><ol class="opps">';
+    top.forEach(function(r){
+      var pct = Math.round(r.x.ratio * 100);
+      var pts = r.lost > 0 ? '+' + r.lost + '<small>' + T('poin', 'pts') + '</small>' : T('penyempurnaan', 'polish');
+      html += '<li><span class="t">' + esc(r.x.label) + '</span><span class="pts">' + pts + '</span>' +
+        '<span class="cat">' + esc(catLabel(r.cat)) + ' · ' + T('bobot butir ', 'check weight ') + esc(r.x.weight) + ' · ' + T('lulus ', 'passing ') + pct + '%' + (r.cscore != null ? ' · ' + T('skor kategori ', 'category score ') + r.cscore : '') + '</span>' +
+        '<span class="dt">' + esc(r.x.detail || '') + '</span>' +
+        (r.pass.length ? '<span class="al">' + T('Sudah dilakukan pesaing: ', 'Competitors already do this: ') + esc(r.pass.join(', ')) + '</span>' : '') + '</li>';
+    });
+    return html + '</ol></div></div>';
+  }
+
+  function renderDetails(data){
+    var cats = data.categories || [];
+    var sites = (data.sites || []).slice().sort(function(a, b){ return (a.rank || 99) - (b.rank || 99); });
+    var html = '<h2 class="sec">' + T('Detail pemeriksaan', 'Check details') + '</h2><p class="sec-note">' +
+      T('Buka nama situs lalu kategori untuk melihat status, bobot, dan angka yang terbaca tiap butir.', 'Open a site name, then a category, to see each check\u2019s status, weight, and measured figures. Check names and details are still in Indonesian.') + '</p>';
+    sites.forEach(function(s){
+      html += '<details class="site-detail"><summary>' + esc(s.name || s.host) + ' <span class="sub">' + esc(hostOf(s.url)) + ' · ' +
+        (s.overall == null ? T('tidak dapat diakses', 'unreachable') : T('total ', 'total ') + esc(s.overall) + ' · ' + esc(statusWord(s.overall))) + '</span></summary><div class="detail-body">';
+      if (!s.reachable || !s.checks) { html += '<p class="meta-line py-2">' + T('Situs tidak dapat diakses saat audit: ', 'Site was unreachable during the audit: ') + esc(s.error || '') + '</p>'; }
+      else {
+        cats.forEach(function(c){
+          var list = s.checks[c.id];
+          var sc = s.scores ? s.scores[c.id] : null;
+          var cls = statusClass(sc);
+          html += '<details class="cat"><summary>' + esc(catLabel(c)) + ' <span class="sub">· ' + T('bobot ', 'weight ') + Math.round(c.weight * 100) + '%</span>' +
+            '<span class="sc ' + cls + '">' + (sc == null ? '—' : sc) + '</span></summary>';
+          if (!list) { html += '<p class="meta-line">' + T('Tidak ada data untuk kategori ini.', 'No data for this category.') + '</p>'; }
+          else {
+            html += '<div class="tablewrap"><table class="data"><thead><tr><th scope="col">' + T('Butir', 'Check') + '</th><th scope="col">Status</th><th scope="col">' + T('Bobot', 'Weight') + '</th><th scope="col">Detail</th></tr></thead><tbody>';
+            list.forEach(function(x){
+              var r = x.ratio;
+              var st = r >= 0.999 ? '<span class="ok">' + T('lulus', 'pass') + '</span>' : (r <= 0 ? '<span class="bad">' + T('gagal', 'fail') + '</span>' : '<span class="part">' + T('sebagian ', 'partial ') + Math.round(r * 100) + '%</span>');
+              html += '<tr><th scope="row">' + esc(x.label) + '</th><td>' + st + '</td><td class="num">' + esc(x.weight) + '</td><td>' + esc(x.detail || '') + '</td></tr>';
+            });
+            html += '</tbody></table></div>';
+          }
+          html += '</details>';
+        });
+      }
+      html += '</div></details>';
+    });
+    return html;
+  }
+
+  // ---- muat & tampilkan -------------------------------------------------------
+  function render(data){
+    if (!data || !data.sites || !data.sites.length) { notReady(); return; }
+    renderHeader(data);
+    content.innerHTML = renderRanking(data) + renderMatrix(data) + renderTtfb(data) + renderLighthouse(data) + renderOpps(data) + renderDetails(data);
+  }
+
+  // ---- form permintaan audit (1x per akun GitHub) ----------------------------
+  var GH_NEW = document.documentElement.getAttribute('data-gh') || 'https://github.com/silicagelsurabaya/seo-geo-audit/issues/new';
+  var askForm = document.getElementById('ask-form');
+  var askInput = document.getElementById('ask-url');
+  var askMsg = document.getElementById('ask-msg');
+  var askBtn = document.getElementById('ask-btn');
+
+  function cleanUrl(raw){
+    var v = String(raw || '').trim();
+    if (!v) return { err: T('Isi dulu alamat website, mis. https://contoh.com/', 'Fill in the website address first, e.g. https://example.com/') };
+    if (/\s/.test(v)) return { err: T('Alamat website tidak boleh mengandung spasi.', 'The website address must not contain spaces.') };
+    if (/^[a-z][a-z0-9+.-]*:(?!\/\/)/i.test(v)) return { err: T('Gunakan alamat http atau https, bukan alamat lain.', 'Use an http or https address, not another scheme.') };
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
+    if (v.length > 300) return { err: T('Alamat terlalu panjang (maksimal 300 karakter).', 'The address is too long (300 characters max).') };
+    var u;
+    try { u = new URL(v); } catch (e) { return { err: T('Alamat tidak valid. Contoh: https://contoh.com/', 'Invalid address. Example: https://example.com/') }; }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return { err: T('Hanya alamat http atau https yang bisa diaudit.', 'Only http or https addresses can be audited.') };
+    if (u.username || u.password) return { err: T('Alamat tidak boleh memuat nama pengguna atau kata sandi.', 'The address must not include a username or password.') };
+    var host = u.hostname.toLowerCase().replace(/\.$/, '');
+    if (!host || host.indexOf('.') < 0 || host.indexOf('..') >= 0 || /^[0-9.]+$/.test(host) || host === 'localhost') {
+      return { err: T('Gunakan nama domain publik, mis. https://contoh.com/', 'Use a public domain name, e.g. https://example.com/') };
+    }
+    if (host.charAt(0) === '.' || host.charAt(host.length - 1) === '.' || /\.(local|localhost|internal|lan|home\.arpa)$/.test(host)) {
+      return { err: T('Alamat lokal atau internal tidak bisa diaudit.', 'Local or internal addresses cannot be audited.') };
+    }
+    if (!/^[a-z0-9.-]+$/.test(host)) return { err: T('Nama domain memuat karakter yang tidak valid.', 'The domain name contains invalid characters.') };
+    u.hash = '';
+    return { url: u.href };
+  }
+
+  function setAsk(state, text){
+    askMsg.className = 'ask-msg' + (state ? ' ' + state : '');
+    askMsg.textContent = text || '';
+    askInput.setAttribute('aria-invalid', state === 'err' ? 'true' : 'false');
+  }
+
+  if (askForm) {
+    askInput.addEventListener('input', function(){ if (askInput.getAttribute('aria-invalid') === 'true') setAsk('', ''); });
+    askForm.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var r = cleanUrl(askInput.value);
+      if (r.err) { setAsk('err', r.err); askInput.focus(); return; }
+      askInput.value = r.url;
+      // Judul & template issue sengaja tetap bahasa Indonesia (formulir GitHub-nya berbahasa Indonesia).
+      var target = GH_NEW + '?template=minta-audit.yml&title=' + encodeURIComponent('Minta audit website') + '&url=' + encodeURIComponent(r.url);
+      setAsk('ok', T('Membuka formulir GitHub untuk ' + hostOf(r.url) + '… Setujui dengan menekan Create issue di sana.', 'Opening the GitHub form for ' + hostOf(r.url) + '… Confirm by pressing Create issue there.'));
+      var w = window.open(target, '_blank', 'noopener');
+      if (!w) window.location.href = target;
+    });
+  }
+
+  applyStatic();
+  if (window.fetch) {
+    fetch(DATA_URL, { cache: 'no-store' }).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(render).catch(notReady);
+  } else { notReady(); }
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"cfc72c1caf814a9d8302b0d10de23da9","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
