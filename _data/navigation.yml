@@ -1,5 +1,7 @@
 #Please use the main menu items under the "name"
 main:
+  - name: Audit SEO
+    url: /audit.html
   - name: Home
     url: /
     submenu:
